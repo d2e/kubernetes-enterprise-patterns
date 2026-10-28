@@ -152,6 +152,25 @@ templates. Where org-wide conventions belong so raising the baseline is one vers
 **`ignoreDifferences`** — tells Argo CD which fields another controller legitimately owns (HPA
 replicas, injected sidecars), preventing a permanent `OutOfSync` fight.
 
+**Confused deputy** — a component with legitimate authority induced by an attacker to use it on
+their behalf. The core agent threat: injected instructions ride the agent's real credentials.
+
+**Egress allowlist (domain-based)** — permitting outbound traffic only to named domains via an
+explicit proxy. For agent sandboxes this is the primary security boundary, not a secondary one.
+
+**Prompt injection** — attacker-controlled text in content the model reads, treated as
+instruction. Mitigated structurally by narrow tools and credentials held outside the sandbox,
+never by asking the model to refuse.
+
+**Sandbox session** — one short-lived, single-use isolated environment per agent task. Never
+reused between sessions.
+
+**Tool server** — the trusted service that holds credentials and executes privileged actions on
+an agent's behalf, validating every argument. The agent is an untrusted client of it.
+
+**Warm pool** — pre-booted sandboxes held idle to remove cold-start latency; Chapter 7's balloon
+pattern applied to sessions.
+
 **Access mode** — how a volume may be mounted: RWO (one *node*), ROX, RWX (many nodes, needs
 file storage), **RWOP** (exactly one pod — what single-writer databases actually need).
 
@@ -401,7 +420,7 @@ flowchart TB
 19. An untested failover does not work.
 20. If teams route around your platform, the platform has failed — regardless of its uptime.
 
-### Five more, for Parts VII–X
+### Seven more, for Parts VII–XI
 
 26. Absence of evidence is not evidence of absence — "nothing in the logs" usually means the
     failing path was never instrumented.
@@ -411,6 +430,8 @@ flowchart TB
 29. Helm installs `crds/` once and never upgrades them. Manage CRDs outside the chart.
 30. On managed Kubernetes you lose the etcd restore path — object-level backups stop being
     optional.
+31. An agent runs code nobody reviewed, so the sandbox — not admission control — is the boundary.
+32. Treat every model output as untrusted input, including the tool calls it asks you to make.
 
 ### Five more, for Part VI
 

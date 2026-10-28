@@ -99,6 +99,8 @@ nav:
     - 20 · Packaging and Delivery: 20-packaging-and-delivery.md
   - Part X — Running on AWS:
     - 21 · AWS EKS Patterns: 21-aws-eks-patterns.md
+  - Part XI — AI Agent Workloads:
+    - 22 · Isolated Environments for AI Agents: 22-ai-agent-isolation.md
   - Appendices:
     - A · Reference Architectures and Sizing: A-reference-architectures.md
     - B · Runbooks: B-runbooks.md

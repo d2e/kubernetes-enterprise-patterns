@@ -14,8 +14,8 @@ cloud.
 
 | | |
 |---|---|
-| 21 chapters + 4 appendices | ~77,000 words |
-| 97 Mermaid diagrams | all validated against Mermaid's own parser |
+| 22 chapters + 4 appendices | ~81,000 words |
+| 104 Mermaid diagrams | all validated against Mermaid's own parser |
 | Version baseline | Kubernetes 1.31–1.34, etcd 3.5/3.6 |
 
 ## Contents
@@ -60,6 +60,9 @@ cloud.
 
 **Part X — Running on AWS**
 [21 AWS EKS Patterns](book/21-aws-eks-patterns.md)
+
+**Part XI — AI Agent Workloads**
+[22 Isolated Environments for AI Agents at Scale](book/22-ai-agent-isolation.md)
 
 **Appendices**
 [A Reference Architectures and Sizing](book/A-reference-architectures.md) ·

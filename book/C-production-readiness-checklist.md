@@ -128,6 +128,18 @@ Score honestly. An item you *intend* to do is not done.
 - [ ] Incident roles defined; postmortems blameless with owned action items.
 - [ ] Operational calendar exists, with owners.
 
+### If running AI agent sandboxes (Ch. 22)
+- [ ] Sandboxes use gVisor or a microVM runtime — never plain `runc`.
+- [ ] RuntimeClass, `hostUsers: false` and no-SA-token enforced by **admission policy**.
+- [ ] One sandbox per session; destruction guaranteed by a reconciling controller.
+- [ ] `activeDeadlineSeconds`, CPU limits, `podPidsLimit`, ephemeral-storage limits all set.
+- [ ] **Default-deny egress**; only a controlled resolver and a domain-allowlist proxy reachable.
+- [ ] Metadata endpoint, API server and internal networks denied by AdminNetworkPolicy.
+- [ ] **No credentials inside the sandbox**; tool servers hold them and authorise per session.
+- [ ] Tools are narrow verbs; arguments validated server-side; destructive actions gated by a human.
+- [ ] Every tool call and egress request audited; per-session cost tracked.
+- [ ] Sandbox fleet on dedicated nodes; separate cluster/account for customer-supplied code.
+
 ### If running on AWS EKS (Ch. 21)
 - [ ] Control-plane logging on (`audit`, `authenticator` minimum), cost budgeted.
 - [ ] Prefix delegation enabled; VPC address space sized for 3–5 years.

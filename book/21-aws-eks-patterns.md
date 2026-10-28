@@ -711,4 +711,4 @@ quotas. Raise them *before* a scaling event, because the increase is not instant
 - [ ] Service quotas reviewed against the target scale, raised in advance.
 - [ ] Account-per-environment topology; management cluster in shared services, pulling via GitOps.
 
-**Next:** [Appendix A — Reference Architectures and Sizing](A-reference-architectures.md)
+**Next:** [Chapter 22 — Isolated Environments for AI Agents at Scale](22-ai-agent-isolation.md)

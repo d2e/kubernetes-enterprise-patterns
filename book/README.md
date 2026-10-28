@@ -22,7 +22,8 @@
 |---|---|
 | Platform engineer building a cluster | Part I → Part II |
 | SRE on call for a cluster | **Ch. 18**, then 03, 04, 13, Appendix B |
-| Security / IAM engineer | Part IV (Ch. 10–11) |
+| Security / IAM engineer | Part IV (Ch. 10–11), then **Ch. 22** |
+| Building an agent / code-execution product | **Ch. 22**, then Ch. 09 and Ch. 10 |
 | Architect sizing a fleet | Ch. 01, 13, Appendix A |
 | Platform engineer extending the API | Ch. 15 |
 | ML platform / infrastructure engineer | Ch. 16 → 17, then Ch. 09 and 13 |
@@ -66,7 +67,10 @@ flowchart TB
     subgraph P9["Part X — Running on AWS"]
         C21["21<br/>AWS EKS"]
     end
-    P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> P9
+    subgraph P10["Part XI — AI Agent Workloads"]
+        C22["22<br/>Agent isolation"]
+    end
+    P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> P9 --> P10
     C01 -.->|"failure domains"| C13
     C03 -.->|"quorum + restore RTO"| C13
     C07 -.->|"spread + PDB"| C13
@@ -77,7 +81,9 @@ flowchart TB
     C16 -.->|"scarce GPUs<br/>need queueing"| C17
     C09 -.->|"sandbox untrusted<br/>notebooks"| C17
     APP["Appendices<br/>A sizing · B runbooks · C checklist · D numbers"]
-    P9 --> APP
+    P10 --> APP
+    C09 -.->|"sandboxed runtimes"| C22
+    C17 -.->|"model serving feeds<br/>the agent loop"| C22
     C21 -.->|"AWS owns ch. 03 and 04;<br/>everything else is still yours"| C03
     C03 -.->|"etcd is the worked example<br/>of a stateful service"| C19
     C19 -.->|"data is the only thing<br/>Git cannot rebuild"| C14
@@ -154,6 +160,11 @@ Read 01, 03, 07 and 12 before you try to defend an availability number.
 |---|---|---|
 | 21 | [AWS EKS Patterns](21-aws-eks-patterns.md) | What changes when AWS owns the control plane: VPC CNI IP exhaustion and prefix delegation, ENI-derived pod limits, IRSA vs Pod Identity, blocking IMDS, Karpenter and Bottlerocket, EBS/EFS, load balancer target modes and subnet tags, upgrade and extended-support economics, and the two network bills that surprise everyone |
 
+### Part XI — AI Agent Workloads
+| # | Chapter | What it answers |
+|---|---|---|
+| 22 | [Isolated Environments for AI Agents at Scale](22-ai-agent-isolation.md) | Running agents that execute generated code: the confused-deputy threat model, sandbox runtimes and admission enforcement, warm pools and session lifecycle, egress as the primary security boundary, keeping all credentials outside the sandbox, tool-server design, and audit |
+
 ### Appendices
 | # | Appendix |
 |---|---|
@@ -198,6 +209,7 @@ together, are a production-readiness review — Appendix C collects them.
 | 19 | Delete a PVC with `reclaimPolicy: Delete`, then try to get the data back. Then set `Retain` |
 | 20 | Put an HPA and `replicas` in Git together with `selfHeal` on — watch them fight, then fix it |
 | 21 | Fill a `/24` subnet with pods until IPAM fails, then fix it with prefix delegation |
+| 22 | Put a secret in an agent sandbox and ask it to exfiltrate — confirm your egress policy wins |
 
 **Nothing in this book should be taken on faith.** Every number here is one you can measure on
 your own cluster, and should.
