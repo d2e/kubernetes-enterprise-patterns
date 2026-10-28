@@ -230,7 +230,12 @@ Migrate to `API` mode once nothing depends on the ConfigMap. Keep RBAC bound to 
 
 ---
 
-## 21.4 Compute
+## 21.4 Compute and node scaling
+
+Chapter 8 covers node scaling as a concept. This is how it behaves on EC2, where the constraints
+are capacity, quotas and money rather than algorithms.
+
+### 21.4.1 Choosing a compute model
 
 ```mermaid
 flowchart TD
@@ -252,31 +257,217 @@ flowchart TD
 | Privileged / host access | Yes | Yes | **No** | Restricted |
 | Best for | Stable baseline capacity | **Most production clusters** | Isolated, bursty, low-volume jobs | Teams who want AWS to own it |
 
-**Karpenter is the default recommendation** for anything with varied workloads — Chapter 8 §8.3
-covers the mechanics (consolidation, disruption budgets, business-hours blackouts). Two
-EKS-specific points:
+**Karpenter is the default recommendation** for anything with varied workloads. Managed node
+groups remain reasonable for a fixed, predictable baseline — and plenty of clusters run both:
+an MNG floor for system add-ons, Karpenter for everything elastic.
+
+### 21.4.2 How long a node actually takes
+
+Chapter 8 §8.1 names the gap between pod scaling (seconds) and node scaling (minutes). On AWS
+that gap decomposes into:
+
+```
+EC2 RunInstances API           1–5 s
+Instance provisioning          10–30 s
+AMI boot                       Bottlerocket ~10–20 s · AL2023 ~30–60 s
+kubelet registers with EKS     5–15 s
+CNI assigns IPs, node Ready    5–20 s   (faster with prefix delegation, §21.2)
+Image pull                     5 s – several minutes  ← usually the largest term
+─────────────────────────────────────────
+Realistic total                45 s – 3 min for a warm image; much worse for a cold 5 GB image
+```
+
+| Lever | Effect |
+|---|---|
+| **Bottlerocket** over AL2023 | Meaningfully faster boot, smaller attack surface |
+| **Bake images into the AMI** or run a pull-through cache | Removes the biggest and most variable term |
+| ECR pull-through cache + **VPC endpoint** | Faster pulls and avoids NAT data charges (§21.8) |
+| **Overprovisioning balloon pods** (Ch. 7 §7.9) | The only technique that truly hides the gap |
+
+> **Do not try to make node provisioning fast enough to absorb a traffic spike.** Even a
+> well-tuned 45 seconds is an eternity to a queue. Use balloon pods for the spike and let node
+> scaling track the trend — that is Chapter 8's rule, and it holds on AWS.
+
+### 21.4.3 Karpenter NodePool design — flexibility is the product
+
+The single biggest mistake is porting node-group thinking into Karpenter by narrowing it to two
+or three instance types. **The breadth of the allowed set is what buys you spot availability,
+better bin-packing and resilience to capacity shortfalls.**
 
 ```yaml
 apiVersion: karpenter.sh/v1
-kind: EC2NodeClass
+kind: NodePool
+metadata: { name: general }
 spec:
-  amiFamily: Bottlerocket          # minimal, immutable, container-optimised (Ch. 02 §2.7)
-  amiSelectorTerms: [{ alias: bottlerocket@latest }]   # pin in production
-  metadataOptions:
-    httpTokens: required
-    httpPutResponseHopLimit: 1     # §21.3 — IMDS blocked for pods, from birth
-  blockDeviceMappings:
-  - deviceName: /dev/xvdb
-    ebs: { volumeSize: 200Gi, volumeType: gp3, encrypted: true, deleteOnTermination: true }
+  weight: 10                                   # lower-weight pools are considered first
+  template:
+    spec:
+      expireAfter: 720h                        # force rotation every 30 days → patch by replacement
+      terminationGracePeriod: 24h              # hard cap so a stuck drain cannot block forever
+      requirements:
+      - { key: karpenter.sh/capacity-type,            operator: In, values: ["spot", "on-demand"] }
+      - { key: kubernetes.io/arch,                    operator: In, values: ["amd64", "arm64"] }
+      - { key: karpenter.k8s.aws/instance-category,   operator: In, values: ["c", "m", "r"] }
+      - { key: karpenter.k8s.aws/instance-generation, operator: Gt, values: ["5"] }
+      - { key: karpenter.k8s.aws/instance-cpu,        operator: Lt, values: ["65"] }   # cap blast radius
+      - { key: topology.kubernetes.io/zone,           operator: In, values: ["eu-west-1a","eu-west-1b","eu-west-1c"] }
+      nodeClassRef: { group: karpenter.k8s.aws, kind: EC2NodeClass, name: default }
+  limits: { cpu: "2000", memory: 8000Gi }      # a safety ceiling on spend
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 1m
+    budgets:
+    - { nodes: "10%" }                                             # never churn more than 10% at once
+    - { nodes: "0", schedule: "0 9 * * mon-fri", duration: "8h" }   # no voluntary churn in business hours
 ```
 
-**Use Bottlerocket.** It is immutable, has a tiny attack surface, updates by replacement, and
-makes Chapter 2's "nodes are cattle" literal. Pin the AMI alias in production so node images
-roll progressively (Ch. 14 §14.3) rather than whenever AWS publishes.
+```yaml
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata: { name: default }
+spec:
+  amiFamily: Bottlerocket
+  amiSelectorTerms: [{ alias: bottlerocket@v1.26.0 }]   # PIN in production, roll deliberately
+  metadataOptions:
+    httpTokens: required
+    httpPutResponseHopLimit: 1          # §21.3 — pods cannot assume the node role
+  blockDeviceMappings:
+  - deviceName: /dev/xvdb
+    ebs: { volumeSize: 200Gi, volumeType: gp3, iops: 3000, throughput: 250, encrypted: true, deleteOnTermination: true }
+  subnetSelectorTerms:        [{ tags: { "karpenter.sh/discovery": "prod-cell-01" } }]
+  securityGroupSelectorTerms: [{ tags: { "karpenter.sh/discovery": "prod-cell-01" } }]
+```
 
-**Spot** (Ch. 8 §8.5): diversify instance types widely, keep an on-demand floor for the
-`minReplicas` tier, and handle the 2-minute interruption notice — Karpenter consumes the
-EventBridge/SQS interruption queue and cordons/drains for you, provided you configured it.
+| Design rule | Why |
+|---|---|
+| **Allow many instance families and sizes** | More candidates = better spot availability and tighter packing |
+| **Cap the largest instance** (`instance-cpu < 65`) | Chapter 8 §8.4: one node should not hold >10% of a service's replicas |
+| **Exclude old generations** | Newer generations are usually cheaper per unit of work |
+| **Set `limits`** | A runaway HPA plus unlimited Karpenter is an unbounded bill |
+| **`expireAfter`** | Node rotation *is* your patching mechanism (Ch. 2 §2.7) |
+| **Separate pools by shape, not by team** | GPU, memory-optimised, arm64, sandboxed — see Ch. 8 §8.4 |
+| **`weight`** | Steer to a committed/on-demand pool first, spot pool second |
+
+### 21.4.4 Spot, properly
+
+Spot is the largest compute saving available and the easiest way to cause an incident.
+
+```mermaid
+flowchart LR
+    EB["EventBridge<br/>spot interruption (2 min) · rebalance recommendation ·<br/>instance state change · scheduled health event"]
+    SQS["SQS interruption queue"]
+    K["Karpenter"]
+    EB --> SQS --> K
+    K --> C["Cordon + drain + launch replacement<br/>BEFORE the instance dies"]
+```
+
+| Signal | Lead time | What Karpenter does |
+|---|---|---|
+| **Rebalance recommendation** | Earlier, no guarantee | Proactively replaces the node — your earliest warning |
+| **Spot interruption notice** | **2 minutes** | Cordons and drains immediately |
+| Scheduled health event | Hours–days | Replaces on schedule |
+
+**Wire the interruption queue.** Without `spec.interruptionQueue` configured on the Karpenter
+controller, pods are simply killed when the instance is reclaimed — no drain, no grace period,
+and every in-flight request is lost.
+
+**Diversification is the real control.** Karpenter requests spot using a price-and-capacity
+optimised strategy, which only works if you have given it options:
+
+```
+3 instance types in 1 AZ   → one capacity pool. Reclaims arrive together
+30 types across 3 AZs      → dozens of pools. Reclamation is gradual and absorbable
+```
+
+**Rules (Ch. 8 §8.5, made concrete):**
+1. **Never** quorum systems, etcd-like workloads, or single-replica stateful pods on spot.
+2. Keep an **on-demand floor** sized to your `minReplicas`, using a weighted on-demand NodePool.
+3. Spread across capacity types so one reclamation event cannot take a whole service:
+   ```yaml
+   topologySpreadConstraints:
+   - maxSkew: 1
+     topologyKey: karpenter.sh/capacity-type
+     whenUnsatisfiable: ScheduleAnyway
+     labelSelector: { matchLabels: { app: web } }
+   ```
+4. Graceful shutdown must actually work (Ch. 6 §6.4) — on spot you *will* be interrupted.
+5. Protect genuinely undisruptable pods explicitly:
+   ```yaml
+   metadata:
+     annotations:
+       karpenter.sh/do-not-disrupt: "true"    # excludes the pod from voluntary disruption
+   ```
+   Use it sparingly and with an expiry in mind: like `safe-to-evict: false` (Ch. 8 §8.2), it is
+   a common reason clusters stop consolidating.
+
+### 21.4.5 When AWS has no capacity
+
+Two distinct walls, with identical-looking symptoms:
+
+| Wall | Error | Reality |
+|---|---|---|
+| **Insufficient capacity** | `InsufficientInstanceCapacity` | AWS has no instances of that type in that AZ *right now*. Nothing you can configure fixes it in the moment |
+| **Service quota** | `VcpuLimitExceeded`, `MaxSpotInstanceCountExceeded` | **Your account limit.** Entirely preventable |
+
+```bash
+# On-demand standard families, measured in vCPUs (not instance counts)
+aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A
+# All standard Spot instance requests, in vCPUs
+aws service-quotas get-service-quota --service-code ec2 --quota-code L-34B43A08
+```
+
+> **Quotas are counted in vCPUs, not instances**, and they are **per account per region**. A
+> cluster that scales to 200 × 16-vCPU nodes needs 3,200 vCPUs of headroom. Quota increases are
+> **not instantaneous** — they are a support ticket. Chapter 8 §8.8's "hidden ceilings" are,
+> on AWS, almost always this. Raise them before a launch, not during one.
+
+**The defence against insufficient capacity is flexibility** (§21.4.3): the broader the allowed
+instance set and the more AZs in play, the less likely every candidate is simultaneously
+unavailable. A NodePool pinned to one family in one AZ will eventually fail to scale, and the
+symptom is pods stuck `Pending` with nothing wrong inside Kubernetes at all.
+
+**A subtle interaction with storage:** a pod with an existing EBS volume can only run in that
+volume's AZ (Ch. 19 §19.3). If that AZ is capacity-constrained, Karpenter cannot help — it is
+not allowed to launch elsewhere. Stateful workloads therefore want on-demand capacity and
+`WaitForFirstConsumer` from the start.
+
+### 21.4.6 Commitments and the autoscaling tension
+
+Savings Plans and Reserved Instances buy a discount for a *committed hourly spend*. Autoscaling
+makes spend variable. Over-commit and you pay for capacity you are not using; under-commit and
+you pay on-demand rates for your baseline.
+
+```
+        ┌──────────────────────────────────────────────┐
+        │  burst / batch            → SPOT              │
+        ├──────────────────────────────────────────────┤
+        │  daily peak above baseline → on-demand        │
+        ├──────────────────────────────────────────────┤
+        │  24×7 baseline (p5 of usage) → SAVINGS PLAN   │
+        └──────────────────────────────────────────────┘
+```
+
+**Commit to the floor, not the average.** Take the 5th percentile of the last quarter's hourly
+compute usage as the committed baseline; serve the rest on-demand and spot. **Compute Savings
+Plans** (flexible across instance family, size and region) suit an autoscaled cluster far better
+than EC2 Instance Savings Plans or RIs, because Karpenter will deliberately change the instance
+mix underneath you — which is the whole point of it.
+
+**Graviton (arm64) is usually the largest single price/performance lever** and costs little if
+your images are multi-arch. Build multi-arch in CI, allow both architectures in the NodePool,
+and let the solver choose.
+
+### 21.4.7 Managed node groups, when you use them
+
+```
+Scaling:  desired/min/max on the underlying ASG; Cluster Autoscaler drives it
+Updates:  node group version update → rolling replacement, honouring PDBs
+Caveat:   an update blocked by a PDB can hang for a long time (Ch. 6 §6.11, Appendix B.11)
+```
+
+Keep one small managed node group for system-critical add-ons (CoreDNS, the Karpenter controller
+itself) so the cluster can bootstrap and recover **without depending on Karpenter being
+healthy**. Karpenter cannot provision the node that Karpenter needs in order to run.
 
 ---
 
@@ -478,7 +669,12 @@ quotas. Raise them *before* a scaling event, because the increase is not instant
 | `VolumeSnapshot` does nothing | Snapshot controller add-on missing | §21.5 |
 | Pod cannot be scheduled with its EBS volume | Zone mismatch | `WaitForFirstConsumer` (Ch. 19 §19.3) |
 | Add-ons break after a control-plane upgrade | Version matrix drift | §21.7 — upgrade add-ons in step |
-| Scaling stalls, no clear Kubernetes reason | **Service quota** (EC2, ENI, EIP) | Check Service Quotas; raise pre-emptively |
+| Scaling stalls, no clear Kubernetes reason | **Service quota** (EC2 vCPU, ENI, EIP) | §21.4.5 — quotas are in vCPUs, per account per region |
+| Pods Pending, Karpenter logs `InsufficientInstanceCapacity` | AWS has no capacity for the allowed instance set | §21.4.5 — broaden instance types and AZs |
+| Spot nodes vanish, requests dropped | Interruption queue not wired to Karpenter | §21.4.4 — no drain happens without it |
+| Cluster never consolidates | `do-not-disrupt` / PDBs blocking, or a business-hours budget | §21.4.3–4; see also Ch. 8 §8.2 |
+| Stateful pod Pending while other AZs have capacity | EBS volume pins it to one AZ | §21.4.5 — on-demand for stateful, `WaitForFirstConsumer` |
+| Node scaling works but is too slow for spikes | Provisioning is 45 s–3 min, dominated by image pull | §21.4.2 — balloon pods, pre-baked images |
 | Surprise bill | NAT data processing / cross-AZ transfer | §21.8 — VPC endpoints, `PreferClose` |
 
 ---
@@ -493,8 +689,19 @@ quotas. Raise them *before* a scaling event, because the increase is not instant
 - [ ] Workload identity via Pod Identity (fleets) or IRSA (single cluster). **No static AWS keys.**
 - [ ] Cluster access via **access entries**, not a hand-edited `aws-auth` ConfigMap.
 - [ ] RBAC bound to groups, with IAM roles as membership.
-- [ ] Karpenter (or managed node groups) with Bottlerocket and pinned AMIs.
-- [ ] Spot diversified, interruption queue wired, on-demand floor retained.
+- [ ] Karpenter (or managed node groups) with Bottlerocket and **pinned** AMIs.
+- [ ] NodePools allow a **broad** instance set across all AZs — flexibility is spot availability.
+- [ ] Largest instance capped so one node holds <10% of any service's replicas.
+- [ ] `limits` set on every NodePool; `expireAfter` rotates nodes for patching.
+- [ ] Disruption budgets include a business-hours blackout.
+- [ ] **Spot interruption queue wired to Karpenter** — without it there is no drain.
+- [ ] Spot diversified across types and AZs; on-demand floor for `minReplicas`; spread across capacity types.
+- [ ] No quorum or single-replica stateful workloads on spot.
+- [ ] `karpenter.sh/do-not-disrupt` used sparingly and audited.
+- [ ] **EC2 vCPU service quotas (on-demand and spot) sized for peak and raised in advance.**
+- [ ] Node provisioning time measured; balloon pods absorb spikes rather than autoscaling.
+- [ ] Savings Plans committed to the usage **floor**, not the average; Graviton evaluated.
+- [ ] A small managed node group hosts system add-ons so the cluster does not depend on Karpenter to boot.
 - [ ] EBS CSI **and** snapshot controller add-ons installed; `gp3`; `WaitForFirstConsumer`; `Retain`.
 - [ ] Load balancer `target-type: ip`; **subnet tags verified**.
 - [ ] `trafficDistribution: PreferClose` to cut cross-AZ transfer.

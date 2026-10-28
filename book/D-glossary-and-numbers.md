@@ -76,6 +76,10 @@
 | Usable IPs in a /24 subnet | ~251 — exhausted by roughly a 5-node cluster at 50 pods |
 | Common secondary pod CIDR | `100.64.0.0/10` (CGNAT space) |
 | IMDS hop limit to block pods | **1** |
+| Spot interruption notice | **2 minutes** (rebalance recommendation comes earlier) |
+| EC2 node ready time | 45 s – 3 min; image pull is usually the largest term |
+| EC2 service quotas | counted in **vCPUs**, per account per region; raising them is a support ticket |
+| Savings Plan commitment target | the **p5 of hourly usage** (the floor), not the average |
 
 ### GPU and ML
 
