@@ -97,7 +97,7 @@ nav:
     - 19 · Storage and Stateful Services: 19-storage-and-stateful-services.md
   - Part IX — Packaging and Delivery:
     - 20 · Packaging and Delivery: 20-packaging-and-delivery.md
-  - Part X — Managed Kubernetes:
+  - Part X — Running on AWS:
     - 21 · AWS EKS Patterns: 21-aws-eks-patterns.md
   - Appendices:
     - A · Reference Architectures and Sizing: A-reference-architectures.md

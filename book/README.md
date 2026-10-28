@@ -63,7 +63,7 @@ flowchart TB
     subgraph P8["Part IX — Packaging & Delivery"]
         C20["20<br/>Helm · Kustomize · Argo CD"]
     end
-    subgraph P9["Part X — Managed Kubernetes"]
+    subgraph P9["Part X — Running on AWS"]
         C21["21<br/>AWS EKS"]
     end
     P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> P9
@@ -149,7 +149,7 @@ Read 01, 03, 07 and 12 before you try to defend an availability number.
 |---|---|---|
 | 20 | [Packaging and Delivery](20-packaging-and-delivery.md) | Helm chart patterns (values as an API, library charts, the `crds/` trap), Kustomize overlays and components, and Argo CD in depth: ApplicationSet, AppProject tenancy, sync waves and hooks, drift and `ignoreDifferences`, custom health checks, running it at scale |
 
-### Part X — Managed Kubernetes
+### Part X — Running on AWS
 | # | Chapter | What it answers |
 |---|---|---|
 | 21 | [AWS EKS Patterns](21-aws-eks-patterns.md) | What changes when AWS owns the control plane: VPC CNI IP exhaustion and prefix delegation, ENI-derived pod limits, IRSA vs Pod Identity, blocking IMDS, Karpenter and Bottlerocket, EBS/EFS, load balancer target modes and subnet tags, upgrade and extended-support economics, and the two network bills that surprise everyone |

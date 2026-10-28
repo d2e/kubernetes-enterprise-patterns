@@ -58,7 +58,7 @@ cloud.
 **Part IX — Packaging and Delivery**
 [20 Packaging and Delivery: Helm, Kustomize and Argo CD](book/20-packaging-and-delivery.md)
 
-**Part X — Managed Kubernetes**
+**Part X — Running on AWS**
 [21 AWS EKS Patterns](book/21-aws-eks-patterns.md)
 
 **Appendices**
