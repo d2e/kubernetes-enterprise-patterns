@@ -76,6 +76,9 @@
 | Usable IPs in a /24 subnet | ~251 — exhausted by roughly a 5-node cluster at 50 pods |
 | Common secondary pod CIDR | `100.64.0.0/10` (CGNAT space) |
 | IMDS hop limit to block pods | **1** |
+| AWS-reserved IPs per subnet | **5** (a /24 yields 251 usable) |
+| VPC peering | **non-transitive**; ~125 peerings per VPC |
+| S3 / DynamoDB gateway endpoints | **free** — always create them |
 | Spot interruption notice | **2 minutes** (rebalance recommendation comes earlier) |
 | EC2 node ready time | 45 s – 3 min; image pull is usually the largest term |
 | EC2 service quotas | counted in **vCPUs**, per account per region; raising them is a support ticket |
@@ -121,6 +124,19 @@ Never skip a minor version. Control plane upgrades before kubelets, always.
 ---
 
 ## D.2 Glossary
+
+**PrivateLink** — exposes a single service, one-way, to a consumer VPC. Needs no CIDR
+coordination and **works across overlapping address space** — the smaller blast radius when the
+requirement is "team A calls team B's API" rather than network reachability.
+
+**Transit Gateway** — a hub providing transitive routing between many VPCs and on-premises, with
+route tables that can enforce trust-zone segmentation at the backbone layer.
+
+**VPC peering** — a 1:1, **non-transitive** connection between two VPCs with non-overlapping
+CIDRs. Three VPCs need three peerings; ten need 45.
+
+**Gateway endpoint** — a VPC endpoint for S3 or DynamoDB with **no hourly or per-GB charge**.
+Should exist in every VPC; it removes image-layer and object traffic from NAT billing.
 
 **ENI (Elastic Network Interface)** — an AWS virtual NIC. On EKS the VPC CNI gives pods real VPC
 IPs from ENIs, so the instance type's ENI and IP-per-ENI limits cap pods per node.
@@ -420,7 +436,7 @@ flowchart TB
 19. An untested failover does not work.
 20. If teams route around your platform, the platform has failed — regardless of its uptime.
 
-### Seven more, for Parts VII–XI
+### Eight more, for Parts VII–XI
 
 26. Absence of evidence is not evidence of absence — "nothing in the logs" usually means the
     failing path was never instrumented.
@@ -430,8 +446,10 @@ flowchart TB
 29. Helm installs `crds/` once and never upgrades them. Manage CRDs outside the chart.
 30. On managed Kubernetes you lose the etcd restore path — object-level backups stop being
     optional.
-31. An agent runs code nobody reviewed, so the sandbox — not admission control — is the boundary.
-32. Treat every model output as untrusted input, including the tool calls it asks you to make.
+31. Overlapping CIDRs cannot be peered, routed or merged — the plan you make on day one is
+    the one you live with.
+32. An agent runs code nobody reviewed, so the sandbox — not admission control — is the boundary.
+33. Treat every model output as untrusted input, including the tool calls it asks you to make.
 
 ### Five more, for Part VI
 

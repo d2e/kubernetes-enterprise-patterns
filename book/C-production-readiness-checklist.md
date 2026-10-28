@@ -128,7 +128,7 @@ Score honestly. An item you *intend* to do is not done.
 - [ ] Incident roles defined; postmortems blameless with owned action items.
 - [ ] Operational calendar exists, with owners.
 
-### If running AI agent sandboxes (Ch. 22)
+### If running AI agent sandboxes (Ch. 23)
 - [ ] Sandboxes use gVisor or a microVM runtime — never plain `runc`.
 - [ ] RuntimeClass, `hostUsers: false` and no-SA-token enforced by **admission policy**.
 - [ ] One sandbox per session; destruction guaranteed by a reconciling controller.
@@ -139,6 +139,19 @@ Score honestly. An item you *intend* to do is not done.
 - [ ] Tools are narrow verbs; arguments validated server-side; destructive actions gated by a human.
 - [ ] Every tool call and egress request audited; per-session cost tracked.
 - [ ] Sandbox fleet on dedicated nodes; separate cluster/account for customer-supplied code.
+
+### AWS network architecture (Ch. 22)
+- [ ] Organisation-wide CIDR plan with reserved space; **no overlaps**, enforced by IPAM.
+- [ ] Subnet tiers defined, including a **restricted tier with no default route**.
+- [ ] Security groups reference other security groups, not CIDRs.
+- [ ] PrivateLink for service exposure; TGW for network reachability; peering only for stable pairs.
+- [ ] TGW route tables implement trust-zone segmentation.
+- [ ] **One NAT Gateway per AZ**; **S3 gateway endpoint in every VPC**; ECR/STS endpoints evaluated.
+- [ ] Multi-region failover mechanism matches the DR tier's RTO, **with DNS TTL counted**.
+- [ ] Hybrid: Direct Connect primary, VPN backup, terminating on TGW.
+- [ ] Pod CIDR deliberately not advertised to on-prem unless required.
+- [ ] Flow logs (incl. REJECT), DNS query logs and firewall logs centralised to a security account.
+- [ ] Region failover has been **tested**, not just designed.
 
 ### If running on AWS EKS (Ch. 21)
 - [ ] Control-plane logging on (`audit`, `authenticator` minimum), cost budgeted.
