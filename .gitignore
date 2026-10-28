@@ -1,0 +1,8 @@
+# MkDocs build output
+.site/
+site/
+
+# Local python env for building the docs
+.venv-docs/
+.venv/
+__pycache__/

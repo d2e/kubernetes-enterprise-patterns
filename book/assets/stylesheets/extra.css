@@ -1,0 +1,70 @@
+/* ------------------------------------------------------------------
+   Wider content column — the Material default (~61rem) squeezes wide
+   flowcharts down to unreadable. Diagrams are the point of this book.
+   ------------------------------------------------------------------ */
+.md-grid { max-width: 88rem; }
+
+/* ------------------------------------------------------------------
+   Diagrams fill the available width instead of being capped at the
+   natural size Mermaid bakes into an inline max-width.
+   ------------------------------------------------------------------ */
+.mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 1.4rem 0;
+}
+.mermaid svg {
+  max-width: 100% !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 85vh;              /* stop very tall diagrams running off-screen */
+  cursor: zoom-in;
+}
+
+/* Hint that diagrams are interactive */
+.mermaid:hover svg { outline: 1px dashed var(--md-default-fg-color--lightest); }
+
+/* ------------------------------------------------------------------
+   Fullscreen zoom overlay
+   ------------------------------------------------------------------ */
+#diagram-overlay {
+  position: fixed; inset: 0; z-index: 10000;
+  background: var(--md-default-bg-color);
+  display: none; overflow: hidden;
+}
+#diagram-overlay.open { display: block; }
+#diagram-overlay .stage {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  cursor: grab;
+}
+#diagram-overlay .stage.dragging { cursor: grabbing; }
+#diagram-overlay svg {
+  max-width: none !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  transform-origin: center center;
+}
+#diagram-overlay .hud {
+  position: absolute; top: .6rem; right: .8rem; z-index: 2;
+  display: flex; gap: .4rem; align-items: center;
+  font-size: .7rem; color: var(--md-default-fg-color--light);
+  background: var(--md-default-bg-color); padding: .3rem .5rem;
+  border: 1px solid var(--md-default-fg-color--lightest); border-radius: .2rem;
+}
+#diagram-overlay .hud button {
+  font: inherit; cursor: pointer; padding: .15rem .45rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  border: 1px solid var(--md-default-fg-color--lighter); border-radius: .2rem;
+}
+#diagram-overlay .hud button:hover { background: var(--md-accent-fg-color--transparent); }
+
+/* Tables in this book are wide too — let them scroll rather than crush */
+.md-typeset__table { width: 100%; }
+
+@media print {
+  .mermaid svg { max-height: none; }
+  #diagram-overlay { display: none !important; }
+}

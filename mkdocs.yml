@@ -1,0 +1,98 @@
+site_name: The Enterprise Kubernetes Pattern Book
+site_description: Architecture, scaling, isolation, security, identity, observability and 99.99% availability patterns for enterprise Kubernetes.
+docs_dir: book
+site_dir: .site
+site_url: https://d2e.github.io/kubernetes-enterprise-patterns/
+
+theme:
+  name: material
+  icon:
+    logo: material/kubernetes
+  features:
+    - navigation.tracking       # URL follows the heading you're reading
+    - navigation.top            # back-to-top button
+    - navigation.footer         # prev/next chapter links
+    - navigation.indexes
+    - toc.follow                # right-hand TOC follows your scroll
+    - search.highlight
+    - search.suggest
+    - content.code.copy         # copy button on every code block
+    - content.tooltips
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle: { icon: material/weather-night, name: Switch to dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle: { icon: material/weather-sunny, name: Switch to light mode }
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+
+# Vendored locally so diagrams render with no internet access.
+# Material's loader skips its CDN fetch when `mermaid` is already defined.
+extra_javascript:
+  - assets/javascripts/mermaid.min.js
+  - assets/javascripts/diagram-zoom.js     # click a diagram to open it fullscreen
+
+extra_css:
+  - assets/stylesheets/extra.css           # wider content column + full-width diagrams
+
+nav:
+  - Start here: README.md
+  - Part I — Architecture and Foundations:
+    - 01 · Enterprise Architecture: 01-enterprise-architecture.md
+    - 02 · Cluster Setup and Bootstrap: 02-cluster-setup-and-bootstrap.md
+    - 03 · etcd Deep Dive: 03-etcd-deep-dive.md
+    - 04 · Control Plane HA: 04-control-plane-ha.md
+  - Part II — Running Workloads:
+    - 05 · Networking and Traffic: 05-networking-and-traffic.md
+    - 06 · Deployment Patterns: 06-deployment-patterns.md
+    - 07 · Container and Pod Scaling: 07-container-scaling.md
+    - 08 · Node and Cluster Scaling: 08-node-scaling.md
+  - Part III — Isolation:
+    - 09 · Multi-Tenancy and Isolation: 09-multi-tenancy-and-isolation.md
+  - Part IV — Security and Identity:
+    - 10 · Security Hardening: 10-security-hardening.md
+    - 11 · Identity and Access: 11-identity-and-access.md
+  - Part V — Operating the Platform:
+    - 12 · Observability: 12-observability.md
+    - 13 · Engineering for 99.99%: 13-availability-engineering.md
+    - 14 · Platform Operations and DR: 14-platform-operations-and-dr.md
+  - Part VI — Extending the Platform:
+    - 15 · Building Operators: 15-building-operators.md
+    - 16 · GPU and Accelerated Computing: 16-gpu-and-accelerators.md
+    - 17 · MLOps on Kubernetes: 17-mlops-on-kubernetes.md
+  - Appendices:
+    - A · Reference Architectures and Sizing: A-reference-architectures.md
+    - B · Runbooks: B-runbooks.md
+    - C · Production Readiness Checklist: C-production-readiness-checklist.md
+    - D · Glossary and Numbers: D-glossary-and-numbers.md

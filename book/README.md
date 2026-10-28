@@ -1,0 +1,172 @@
+# The Enterprise Kubernetes Pattern Book
+
+> **Objective of this folder**
+>
+> To document, in one place, the architecture and operational patterns required to run
+> Kubernetes as an **enterprise platform** — not as a lab toy. It covers how clusters are
+> designed, built, deployed into, scaled, isolated, secured, given an identity fabric, and
+> observed; it goes deep on the pieces that decide whether a platform survives contact with
+> production: **etcd**, **the control-plane request path**, **failure domains**, and the
+> engineering required to credibly claim **99.99% availability**.
+>
+> Every chapter states the *pattern*, the *mechanism underneath it*, the *failure mode it
+> prevents*, the *numbers that matter*, and the *anti-pattern* to avoid. It is written as
+> **best practice you can carry to any cluster**, on any distribution or cloud — not as a
+> description of any one environment.
+
+---
+
+## Who this is for
+
+| Reader | Start here |
+|---|---|
+| Platform engineer building a cluster | Part I → Part II |
+| SRE on call for a cluster | Ch. 03, 04, 13, Appendix B |
+| Security / IAM engineer | Part IV (Ch. 10–11) |
+| Architect sizing a fleet | Ch. 01, 13, Appendix A |
+| Platform engineer extending the API | Ch. 15 |
+| ML platform / infrastructure engineer | Ch. 16 → 17, then Ch. 09 and 13 |
+| Application team onboarding | Ch. 06, 07, 09, Appendix C |
+
+---
+
+## Map of the book
+
+```mermaid
+flowchart TB
+    subgraph P1["Part I — Foundations (read in order)"]
+        direction LR
+        C01["01<br/>Architecture"] --> C02["02<br/>Bootstrap"] --> C03["03<br/>etcd"] --> C04["04<br/>Control-plane HA"]
+    end
+    subgraph P2["Part II — Running workloads"]
+        direction LR
+        C05["05<br/>Networking"] --> C06["06<br/>Deployment"] --> C07["07<br/>Pod scaling"] --> C08["08<br/>Node scaling"]
+    end
+    subgraph P3["Part III–IV — Isolation, security, identity"]
+        direction LR
+        C09["09<br/>Tenancy"] --> C10["10<br/>Security"] --> C11["11<br/>Identity"]
+    end
+    subgraph P4["Part V — Operating it"]
+        direction LR
+        C12["12<br/>Observability"] --> C13["13<br/>99.99%"] --> C14["14<br/>Ops & DR"]
+    end
+    subgraph P5["Part VI — Extending it"]
+        direction LR
+        C15["15<br/>Operators"] --> C16["16<br/>GPU"] --> C17["17<br/>MLOps"]
+    end
+    P1 --> P2 --> P3 --> P4 --> P5
+    C01 -.->|"failure domains"| C13
+    C03 -.->|"quorum + restore RTO"| C13
+    C07 -.->|"spread + PDB"| C13
+    C12 -.->|"SLIs → SLOs"| C13
+    C02 -.->|"PKI"| C11
+    C09 -.->|"policy"| C10
+    C15 -.->|"the GPU Operator<br/>is an operator"| C16
+    C16 -.->|"scarce GPUs<br/>need queueing"| C17
+    C09 -.->|"sandbox untrusted<br/>notebooks"| C17
+    APP["Appendices<br/>A sizing · B runbooks · C checklist · D numbers"]
+    P5 --> APP
+```
+
+**The dotted lines are the ones that matter.** Chapter 13 (99.99%) is not a standalone topic —
+it is the arithmetic that ties failure domains, etcd quorum, pod spreading and SLIs together.
+Read 01, 03, 07 and 12 before you try to defend an availability number.
+
+## Table of contents
+
+### Part I — Architecture and Foundations
+| # | Chapter | What it answers |
+|---|---|---|
+| 01 | [Enterprise Architecture](01-enterprise-architecture.md) | How a cluster is actually built out of control plane + data plane, what a request costs, how many clusters you should run, and where failure domains live |
+| 02 | [Cluster Setup and Bootstrap](02-cluster-setup-and-bootstrap.md) | kubeadm/kubespray bootstrap, PKI, immutable node images, lifecycle and upgrades |
+| 03 | [etcd Deep Dive](03-etcd-deep-dive.md) | Raft, quorum, MVCC, compaction, defragmentation, tuning, sizing, backup, restore, disaster scenarios |
+| 04 | [Control Plane HA](04-control-plane-ha.md) | Stacked vs external etcd, leader election, API server load balancing, APF, graceful degradation |
+
+### Part II — Running Workloads
+| # | Chapter | What it answers |
+|---|---|---|
+| 05 | [Networking, Ingress and Traffic](05-networking-and-traffic.md) | CNI, kube-proxy vs eBPF, Services, Gateway API, east-west security, DNS at scale |
+| 06 | [Deployment Patterns](06-deployment-patterns.md) | Workload shapes, rollout strategies, progressive delivery, config/secret injection, GitOps |
+| 07 | [Container and Pod Scaling](07-container-scaling.md) | Requests/limits, QoS, HPA, VPA, KEDA, in-place resize, scaling the long tail |
+| 08 | [Node and Cluster Scaling](08-node-scaling.md) | Cluster Autoscaler, Karpenter, node pools, bin-packing, capacity headroom, overprovisioning |
+
+### Part III — Isolation and Multi-Tenancy
+| # | Chapter | What it answers |
+|---|---|---|
+| 09 | [Multi-Tenancy and Isolation](09-multi-tenancy-and-isolation.md) | Namespace vs node vs cluster isolation, hard vs soft tenancy, quotas, sandboxed runtimes, noisy-neighbour control |
+
+### Part IV — Security and Identity
+| # | Chapter | What it answers |
+|---|---|---|
+| 10 | [Security Hardening](10-security-hardening.md) | Threat model, admission control, Pod Security, supply chain, encryption at rest, CIS benchmark |
+| 11 | [Identity and Access](11-identity-and-access.md) | Human identity (OIDC/Keycloak), workload identity (SPIFFE, projected tokens), secrets with Vault, RBAC design |
+
+### Part V — Operating the Platform
+| # | Chapter | What it answers |
+|---|---|---|
+| 12 | [Observability](12-observability.md) | Metrics/logs/traces, cardinality control, the four golden signals, what to alert on, long-term storage |
+| 13 | [Engineering for 99.99%](13-availability-engineering.md) | Error budgets, failure-domain math, dependency analysis, chaos testing, the arithmetic of four nines |
+| 14 | [Platform Operations and DR](14-platform-operations-and-dr.md) | GitOps, upgrades, backup/restore, RTO/RPO, capacity management, on-call |
+
+### Part VI — Extending and Specialising the Platform
+| # | Chapter | What it answers |
+|---|---|---|
+| 15 | [Building Operators](15-building-operators.md) | CRD design, the reconcile loop, finalizers, server-side apply — a ladder from a 40-line Python prototype to a production Go controller |
+| 16 | [GPU and Accelerated Computing](16-gpu-and-accelerators.md) | Device plugins, MIG vs time-slicing, gang scheduling, interconnect, XID failures, and why GPU utilisation metrics lie |
+| 17 | [MLOps on Kubernetes](17-mlops-on-kubernetes.md) | Pipelines, distributed training, model registry and promotion, serving (including LLMs), drift monitoring, governance |
+
+### Appendices
+| # | Appendix |
+|---|---|
+| A | [Reference Architectures and Sizing Tables](A-reference-architectures.md) |
+| B | [Runbooks](B-runbooks.md) |
+| C | [Production Readiness Checklist](C-production-readiness-checklist.md) |
+| D | [Glossary and Numbers to Memorise](D-glossary-and-numbers.md) |
+
+---
+
+## How to use this book
+
+**Read it in order the first time.** The chapters build: you cannot reason about scaling
+(Ch. 07–08) without the request path (Ch. 01), and you cannot reason about availability (Ch. 13)
+without etcd and failure domains (Ch. 03, 01).
+
+**Then use it as a reference.** Each chapter ends with a checklist. Those checklists, taken
+together, are a production-readiness review — Appendix C collects them.
+
+**Learn by building, not by reading.** For each chapter, the fastest way to make it stick:
+
+| Chapter | Hands-on exercise that teaches it |
+|---|---|
+| 01 | Trace one `kubectl apply` through the audit log end to end |
+| 02 | Build a cluster, destroy it, rebuild it from automation — unattended |
+| 03 | Fill etcd until NOSPACE fires, then recover it. Then restore from a snapshot |
+| 04 | Kill the leader control-plane node and time what breaks and what does not |
+| 05 | Apply a default-deny NetworkPolicy and forget DNS — see the failure, then fix it |
+| 06 | Do a canary rollout and an automated rollback on a bad `/healthz` |
+| 07 | Load-test an HPA; then set a wrong memory limit and watch the OOMKill |
+| 08 | Make the autoscaler add a node; then block it with a pod that cannot fit |
+| 09 | Break out of a container with a privileged pod, then stop yourself with policy |
+| 10 | Run a CIS benchmark scan, fix the top five findings |
+| 11 | Wire OIDC login and a workload identity, with zero long-lived secrets |
+| 12 | Write one SLO, one burn-rate alert, and delete every alert nobody acts on |
+| 13 | Run a game day: kill a zone's worth of nodes during load |
+| 14 | Upgrade a cluster one minor version with GitOps, with a rollback criterion written first |
+| 15 | Write the 40-line Python operator, then run reconcile twice and prove nothing changed |
+| 16 | Allocate a GPU, then compare `GPU_UTIL` against `GR_ENGINE_ACTIVE` on a real workload |
+| 17 | Deploy a model, shift its input distribution, and watch your drift alert fire |
+
+**Nothing in this book should be taken on faith.** Every number here is one you can measure on
+your own cluster, and should.
+
+## Conventions used throughout
+
+- **Pattern** — the recommended shape, stated as a rule.
+- **Mechanism** — what Kubernetes actually does underneath, so you can debug it.
+- **Failure mode** — what breaks in production if you ignore the pattern.
+- **Numbers** — defaults, limits and thresholds worth memorising.
+- **Anti-pattern** — the common mistake, named explicitly.
+
+Version baseline: **Kubernetes 1.31–1.34**, **etcd 3.5/3.6**. Feature-gate maturity is noted
+inline where it matters; always confirm against the release notes for the exact minor version
+you run.
