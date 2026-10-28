@@ -105,6 +105,23 @@ Never skip a minor version. Control plane upgrades before kubelets, always.
 
 ## D.2 Glossary
 
+**ApplicationSet** — an Argo CD controller that *generates* Applications from a data source
+(list, cluster, git, matrix, pull request). With `RollingSync`, it is how a cell-based fleet gets
+progressive rollout rather than simultaneous updates.
+
+**AppProject** — Argo CD's tenancy boundary: which repos a team may deploy from, to which
+clusters and namespaces, and which resource kinds they may create. The `default` project allows
+everything.
+
+**Library chart** — a Helm chart of type `library` that renders nothing and only exports named
+templates. Where org-wide conventions belong so raising the baseline is one version bump.
+
+**Sync wave** — an integer annotation ordering Argo CD's apply phases (negatives first). CRDs at
+−10, namespace scaffolding at −5, workloads at 0, routing at 5.
+
+**`ignoreDifferences`** — tells Argo CD which fields another controller legitimately owns (HPA
+replicas, injected sidecars), preventing a permanent `OutOfSync` fight.
+
 **Access mode** — how a volume may be mounted: RWO (one *node*), ROX, RWX (many nodes, needs
 file storage), **RWOP** (exactly one pod — what single-writer databases actually need).
 
@@ -354,13 +371,14 @@ flowchart TB
 19. An untested failover does not work.
 20. If teams route around your platform, the platform has failed — regardless of its uptime.
 
-### Three more, for Parts VII–VIII
+### Four more, for Parts VII–IX
 
 26. Absence of evidence is not evidence of absence — "nothing in the logs" usually means the
     failing path was never instrumented.
 27. Kubernetes orchestrates storage; it does not provide durability. That comes from the
     storage system underneath.
 28. A snapshot shares fate with the volume it came from. It is fast rollback, not a backup.
+29. Helm installs `crds/` once and never upgrades them. Manage CRDs outside the chart.
 
 ### Five more, for Part VI
 

@@ -467,4 +467,4 @@ deliberately, and include "connections" in your capacity math alongside CPU and 
 - [ ] Databases run under an operator at capability Level III or above.
 - [ ] Connection pooling in place; connection count is part of capacity planning.
 
-**Next:** [Appendix A — Reference Architectures and Sizing](A-reference-architectures.md)
+**Next:** [Chapter 20 — Packaging and Delivery](20-packaging-and-delivery.md)

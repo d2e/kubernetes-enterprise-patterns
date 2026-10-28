@@ -128,6 +128,18 @@ Score honestly. An item you *intend* to do is not done.
 - [ ] Incident roles defined; postmortems blameless with owned action items.
 - [ ] Operational calendar exists, with owners.
 
+### Packaging and delivery (Ch. 20)
+- [ ] Packaging model chosen deliberately (Kustomize internal / Helm for distributed software).
+- [ ] Charts ship `values.schema.json`; org conventions live in a library chart.
+- [ ] **CRDs managed outside the chart**, in an early sync wave.
+- [ ] Charts linted, schema-validated, signed, and pushed to an OCI registry; semver respected.
+- [ ] Every tenant has an AppProject with repo/destination/resource allowlists.
+- [ ] `ServerSideApply=true`; sync waves ordered CRDs → scaffolding → workloads → routing.
+- [ ] `ignoreDifferences` covers HPA replicas and webhook-injected fields.
+- [ ] Custom health checks exist for every in-house CRD.
+- [ ] ApplicationSet with `RollingSync` drives progressive fleet rollout.
+- [ ] Argo CD runs HA; reconcile latency tracked as a platform SLI.
+
 ### Data and stateful services (Ch. 19)
 - [ ] Every StorageClass backing real data uses `reclaimPolicy: Retain`.
 - [ ] Every zonal StorageClass uses `volumeBindingMode: WaitForFirstConsumer`.

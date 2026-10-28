@@ -95,6 +95,8 @@ nav:
     - 18 · Debugging Distributed Systems: 18-debugging-distributed-systems.md
   - Part VIII — Data:
     - 19 · Storage and Stateful Services: 19-storage-and-stateful-services.md
+  - Part IX — Packaging and Delivery:
+    - 20 · Packaging and Delivery: 20-packaging-and-delivery.md
   - Appendices:
     - A · Reference Architectures and Sizing: A-reference-architectures.md
     - B · Runbooks: B-runbooks.md

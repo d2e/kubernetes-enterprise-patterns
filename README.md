@@ -14,8 +14,8 @@ cloud.
 
 | | |
 |---|---|
-| 19 chapters + 4 appendices | ~69,000 words |
-| 87 Mermaid diagrams | all validated against Mermaid's own parser |
+| 20 chapters + 4 appendices | ~73,000 words |
+| 91 Mermaid diagrams | all validated against Mermaid's own parser |
 | Version baseline | Kubernetes 1.31–1.34, etcd 3.5/3.6 |
 
 ## Contents
@@ -54,6 +54,9 @@ cloud.
 
 **Part VIII — Data**
 [19 Storage and Stateful Services](book/19-storage-and-stateful-services.md)
+
+**Part IX — Packaging and Delivery**
+[20 Packaging and Delivery: Helm, Kustomize and Argo CD](book/20-packaging-and-delivery.md)
 
 **Appendices**
 [A Reference Architectures and Sizing](book/A-reference-architectures.md) ·
