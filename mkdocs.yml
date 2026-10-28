@@ -91,6 +91,8 @@ nav:
     - 15 · Building Operators: 15-building-operators.md
     - 16 · GPU and Accelerated Computing: 16-gpu-and-accelerators.md
     - 17 · MLOps on Kubernetes: 17-mlops-on-kubernetes.md
+  - Part VII — Debugging:
+    - 18 · Debugging Distributed Systems: 18-debugging-distributed-systems.md
   - Appendices:
     - A · Reference Architectures and Sizing: A-reference-architectures.md
     - B · Runbooks: B-runbooks.md

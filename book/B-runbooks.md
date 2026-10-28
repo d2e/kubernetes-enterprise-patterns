@@ -11,6 +11,11 @@ Commands assume `kubectl` access unless the runbook says otherwise.
 > ```
 > And the universal first question: **what changed in the last hour?** (deploys, config, policy,
 > certificates, infrastructure). Most incidents answer themselves here.
+>
+> **If your symptom is not in this appendix, go to
+> [Chapter 18 — Debugging Distributed Systems](18-debugging-distributed-systems.md).** These
+> runbooks solve failures we have already seen; Chapter 18 is the method for the ones we
+> haven't.
 
 ## B.0 Master triage tree
 

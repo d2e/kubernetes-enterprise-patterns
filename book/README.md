@@ -21,7 +21,7 @@
 | Reader | Start here |
 |---|---|
 | Platform engineer building a cluster | Part I → Part II |
-| SRE on call for a cluster | Ch. 03, 04, 13, Appendix B |
+| SRE on call for a cluster | **Ch. 18**, then 03, 04, 13, Appendix B |
 | Security / IAM engineer | Part IV (Ch. 10–11) |
 | Architect sizing a fleet | Ch. 01, 13, Appendix A |
 | Platform engineer extending the API | Ch. 15 |
@@ -54,7 +54,10 @@ flowchart TB
         direction LR
         C15["15<br/>Operators"] --> C16["16<br/>GPU"] --> C17["17<br/>MLOps"]
     end
-    P1 --> P2 --> P3 --> P4 --> P5
+    subgraph P6["Part VII — Debugging"]
+        C18["18<br/>Debugging method"]
+    end
+    P1 --> P2 --> P3 --> P4 --> P5 --> P6
     C01 -.->|"failure domains"| C13
     C03 -.->|"quorum + restore RTO"| C13
     C07 -.->|"spread + PDB"| C13
@@ -65,7 +68,8 @@ flowchart TB
     C16 -.->|"scarce GPUs<br/>need queueing"| C17
     C09 -.->|"sandbox untrusted<br/>notebooks"| C17
     APP["Appendices<br/>A sizing · B runbooks · C checklist · D numbers"]
-    P5 --> APP
+    P6 --> APP
+    C18 -.->|"novel failures become<br/>new runbooks"| APP
 ```
 
 **The dotted lines are the ones that matter.** Chapter 13 (99.99%) is not a standalone topic —
@@ -115,6 +119,11 @@ Read 01, 03, 07 and 12 before you try to defend an availability number.
 | 16 | [GPU and Accelerated Computing](16-gpu-and-accelerators.md) | Device plugins, MIG vs time-slicing, gang scheduling, interconnect, XID failures, and why GPU utilisation metrics lie |
 | 17 | [MLOps on Kubernetes](17-mlops-on-kubernetes.md) | Pipelines, distributed training, model registry and promotion, serving (including LLMs), drift monitoring, governance |
 
+### Part VII — Debugging
+| # | Chapter | What it answers |
+|---|---|---|
+| 18 | [Debugging Distributed Systems](18-debugging-distributed-systems.md) | The method for failures that are *not* in a runbook: hypothesis testing, layer bisection, the toolkit (`kubectl debug`, `crictl`, `nsenter`, `pprof`), how every evidence source lies, and three worked incidents traced end to end |
+
 ### Appendices
 | # | Appendix |
 |---|---|
@@ -155,6 +164,7 @@ together, are a production-readiness review — Appendix C collects them.
 | 15 | Write the 40-line Python operator, then run reconcile twice and prove nothing changed |
 | 16 | Allocate a GPU, then compare `GPU_UTIL` against `GR_ENGINE_ACTIVE` on a real workload |
 | 17 | Deploy a model, shift its input distribution, and watch your drift alert fire |
+| 18 | Break something deliberately, then debug it **without** looking at the chapter that caused it |
 
 **Nothing in this book should be taken on faith.** Every number here is one you can measure on
 your own cluster, and should.

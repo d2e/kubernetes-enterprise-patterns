@@ -396,4 +396,4 @@ have built a machine that automatically ships models nobody has validated.
 - [ ] Cost tracked per run and per 1k inferences, attributed per team.
 - [ ] Checkpoint and artefact buckets have lifecycle policies.
 
-**Next:** [Appendix A — Reference Architectures and Sizing](A-reference-architectures.md)
+**Next:** [Chapter 18 — Debugging Distributed Systems](18-debugging-distributed-systems.md)

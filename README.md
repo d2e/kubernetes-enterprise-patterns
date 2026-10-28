@@ -14,8 +14,8 @@ cloud.
 
 | | |
 |---|---|
-| 17 chapters + 4 appendices | ~62,000 words |
-| 79 Mermaid diagrams | all validated against Mermaid's own parser |
+| 18 chapters + 4 appendices | ~66,000 words |
+| 82 Mermaid diagrams | all validated against Mermaid's own parser |
 | Version baseline | Kubernetes 1.31–1.34, etcd 3.5/3.6 |
 
 ## Contents
@@ -48,6 +48,9 @@ cloud.
 [15 Building Operators](book/15-building-operators.md) ·
 [16 GPU and Accelerated Computing](book/16-gpu-and-accelerators.md) ·
 [17 MLOps on Kubernetes](book/17-mlops-on-kubernetes.md)
+
+**Part VII — Debugging**
+[18 Debugging Distributed Systems](book/18-debugging-distributed-systems.md)
 
 **Appendices**
 [A Reference Architectures and Sizing](book/A-reference-architectures.md) ·
