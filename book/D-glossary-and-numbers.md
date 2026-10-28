@@ -64,6 +64,19 @@
 | CA `scale-down-unneeded-time` | 10 min |
 | CA utilisation threshold | 0.5 |
 
+### AWS EKS
+
+| Thing | Number |
+|---|---|
+| EKS control-plane SLA | **99.95%** — a term in your serial dependency math |
+| Control-plane cost | ~$0.10/hour/cluster (~$73/month) |
+| Standard version support | ~14 months, then **extended support at a higher rate** |
+| Default max pods | `(ENIs × (IPs per ENI − 1)) + 2` — e.g. m5.large = **29** |
+| With prefix delegation | a **/28 (16 IPs)** per slot — m5.large reaches the 110 kubelet cap |
+| Usable IPs in a /24 subnet | ~251 — exhausted by roughly a 5-node cluster at 50 pods |
+| Common secondary pod CIDR | `100.64.0.0/10` (CGNAT space) |
+| IMDS hop limit to block pods | **1** |
+
 ### GPU and ML
 
 | Thing | Number |
@@ -104,6 +117,19 @@ Never skip a minor version. Control plane upgrades before kubelets, always.
 ---
 
 ## D.2 Glossary
+
+**ENI (Elastic Network Interface)** — an AWS virtual NIC. On EKS the VPC CNI gives pods real VPC
+IPs from ENIs, so the instance type's ENI and IP-per-ENI limits cap pods per node.
+
+**IRSA (IAM Roles for Service Accounts)** — EKS workload identity via OIDC federation: the
+ServiceAccount token is exchanged for AWS credentials. Trust policies are per-cluster, which is
+what makes it awkward across a fleet.
+
+**EKS Pod Identity** — the newer EKS workload-identity mechanism: an agent plus a
+`(cluster, namespace, serviceaccount)` → role association, with a generic reusable trust policy.
+
+**Prefix delegation** — assigning a /28 of IPs per ENI slot instead of a single address,
+dramatically raising pods-per-node on EKS.
 
 **ApplicationSet** — an Argo CD controller that *generates* Applications from a data source
 (list, cluster, git, matrix, pull request). With `RollingSync`, it is how a cell-based fleet gets
@@ -371,7 +397,7 @@ flowchart TB
 19. An untested failover does not work.
 20. If teams route around your platform, the platform has failed — regardless of its uptime.
 
-### Four more, for Parts VII–IX
+### Five more, for Parts VII–X
 
 26. Absence of evidence is not evidence of absence — "nothing in the logs" usually means the
     failing path was never instrumented.
@@ -379,6 +405,8 @@ flowchart TB
     storage system underneath.
 28. A snapshot shares fate with the volume it came from. It is fast rollback, not a backup.
 29. Helm installs `crds/` once and never upgrades them. Manage CRDs outside the chart.
+30. On managed Kubernetes you lose the etcd restore path — object-level backups stop being
+    optional.
 
 ### Five more, for Part VI
 

@@ -128,6 +128,19 @@ Score honestly. An item you *intend* to do is not done.
 - [ ] Incident roles defined; postmortems blameless with owned action items.
 - [ ] Operational calendar exists, with owners.
 
+### If running on AWS EKS (Ch. 21)
+- [ ] Control-plane logging on (`audit`, `authenticator` minimum), cost budgeted.
+- [ ] Prefix delegation enabled; VPC address space sized for 3–5 years.
+- [ ] **IMDS hop limit = 1** so pods cannot assume the node role.
+- [ ] Workload identity via Pod Identity or IRSA; **no static AWS keys**.
+- [ ] Cluster access via access entries, not a hand-edited `aws-auth`.
+- [ ] EBS CSI **and** snapshot controller add-ons installed; `gp3`; `WaitForFirstConsumer`.
+- [ ] Load balancers use `target-type: ip`; **subnet tags verified**.
+- [ ] VPC endpoints for S3/ECR/STS; `trafficDistribution: PreferClose`.
+- [ ] Clusters inside standard support; Cluster Insights checked before upgrades.
+- [ ] **Object-level backups exist — there is no etcd restore path on EKS.**
+- [ ] Service quotas reviewed against target scale and raised in advance.
+
 ### Packaging and delivery (Ch. 20)
 - [ ] Packaging model chosen deliberately (Kustomize internal / Helm for distributed software).
 - [ ] Charts ship `values.schema.json`; org conventions live in a library chart.

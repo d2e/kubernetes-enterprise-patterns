@@ -63,7 +63,10 @@ flowchart TB
     subgraph P8["Part IX — Packaging & Delivery"]
         C20["20<br/>Helm · Kustomize · Argo CD"]
     end
-    P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8
+    subgraph P9["Part X — Managed Kubernetes"]
+        C21["21<br/>AWS EKS"]
+    end
+    P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> P9
     C01 -.->|"failure domains"| C13
     C03 -.->|"quorum + restore RTO"| C13
     C07 -.->|"spread + PDB"| C13
@@ -74,7 +77,8 @@ flowchart TB
     C16 -.->|"scarce GPUs<br/>need queueing"| C17
     C09 -.->|"sandbox untrusted<br/>notebooks"| C17
     APP["Appendices<br/>A sizing · B runbooks · C checklist · D numbers"]
-    P8 --> APP
+    P9 --> APP
+    C21 -.->|"AWS owns ch. 03 and 04;<br/>everything else is still yours"| C03
     C03 -.->|"etcd is the worked example<br/>of a stateful service"| C19
     C19 -.->|"data is the only thing<br/>Git cannot rebuild"| C14
     C06 -.->|"GitOps principle"| C20
@@ -145,6 +149,11 @@ Read 01, 03, 07 and 12 before you try to defend an availability number.
 |---|---|---|
 | 20 | [Packaging and Delivery](20-packaging-and-delivery.md) | Helm chart patterns (values as an API, library charts, the `crds/` trap), Kustomize overlays and components, and Argo CD in depth: ApplicationSet, AppProject tenancy, sync waves and hooks, drift and `ignoreDifferences`, custom health checks, running it at scale |
 
+### Part X — Managed Kubernetes
+| # | Chapter | What it answers |
+|---|---|---|
+| 21 | [AWS EKS Patterns](21-aws-eks-patterns.md) | What changes when AWS owns the control plane: VPC CNI IP exhaustion and prefix delegation, ENI-derived pod limits, IRSA vs Pod Identity, blocking IMDS, Karpenter and Bottlerocket, EBS/EFS, load balancer target modes and subnet tags, upgrade and extended-support economics, and the two network bills that surprise everyone |
+
 ### Appendices
 | # | Appendix |
 |---|---|
@@ -188,6 +197,7 @@ together, are a production-readiness review — Appendix C collects them.
 | 18 | Break something deliberately, then debug it **without** looking at the chapter that caused it |
 | 19 | Delete a PVC with `reclaimPolicy: Delete`, then try to get the data back. Then set `Retain` |
 | 20 | Put an HPA and `replicas` in Git together with `selfHeal` on — watch them fight, then fix it |
+| 21 | Fill a `/24` subnet with pods until IPAM fails, then fix it with prefix delegation |
 
 **Nothing in this book should be taken on faith.** Every number here is one you can measure on
 your own cluster, and should.

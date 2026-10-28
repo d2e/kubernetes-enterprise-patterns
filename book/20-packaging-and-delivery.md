@@ -628,4 +628,4 @@ but it stops *all change* across the fleet — including the change that fixes a
 - [ ] `preserveResourcesOnDeletion` understood; deletion cascade documented.
 - [ ] Argo CD runs HA, is monitored, and reconcile latency is tracked as a platform SLI.
 
-**Next:** [Appendix A — Reference Architectures and Sizing](A-reference-architectures.md)
+**Next:** [Chapter 21 — AWS EKS Patterns](21-aws-eks-patterns.md)
