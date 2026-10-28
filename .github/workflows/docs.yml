@@ -1,8 +1,15 @@
 name: Deploy docs to GitHub Pages
 
+# NOTE: Pages publishing requires a public repo (or a paid plan for private Pages).
+# This repo is currently PRIVATE, so GitHub has removed the Pages site and the deploy
+# job has nothing to target. The push trigger is therefore disabled to stop every
+# commit producing a failed run.
+#
+# To re-enable: make the repo public (or upgrade the plan), re-enable Pages with
+# source "GitHub Actions", then restore the push trigger by uncommenting it below.
 on:
-  push:
-    branches: [main]
+  # push:
+  #   branches: [main]
   workflow_dispatch:
 
 permissions:
