@@ -93,6 +93,8 @@ nav:
     - 17 · MLOps on Kubernetes: 17-mlops-on-kubernetes.md
   - Part VII — Debugging:
     - 18 · Debugging Distributed Systems: 18-debugging-distributed-systems.md
+  - Part VIII — Data:
+    - 19 · Storage and Stateful Services: 19-storage-and-stateful-services.md
   - Appendices:
     - A · Reference Architectures and Sizing: A-reference-architectures.md
     - B · Runbooks: B-runbooks.md

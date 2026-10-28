@@ -470,4 +470,4 @@ kubectl get node "$(kubectl -n "$N" get pod "$P" -o jsonpath='{.spec.nodeName}')
 - [ ] One change at a time; actions are logged by a scribe.
 - [ ] Every novel incident becomes a new Appendix B runbook.
 
-**Next:** [Appendix A — Reference Architectures and Sizing](A-reference-architectures.md)
+**Next:** [Chapter 19 — Storage and Stateful Services](19-storage-and-stateful-services.md)

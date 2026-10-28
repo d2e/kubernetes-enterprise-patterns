@@ -14,8 +14,8 @@ cloud.
 
 | | |
 |---|---|
-| 18 chapters + 4 appendices | ~66,000 words |
-| 82 Mermaid diagrams | all validated against Mermaid's own parser |
+| 19 chapters + 4 appendices | ~69,000 words |
+| 87 Mermaid diagrams | all validated against Mermaid's own parser |
 | Version baseline | Kubernetes 1.31–1.34, etcd 3.5/3.6 |
 
 ## Contents
@@ -51,6 +51,9 @@ cloud.
 
 **Part VII — Debugging**
 [18 Debugging Distributed Systems](book/18-debugging-distributed-systems.md)
+
+**Part VIII — Data**
+[19 Storage and Stateful Services](book/19-storage-and-stateful-services.md)
 
 **Appendices**
 [A Reference Architectures and Sizing](book/A-reference-architectures.md) ·

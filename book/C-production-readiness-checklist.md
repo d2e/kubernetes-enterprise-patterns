@@ -128,6 +128,21 @@ Score honestly. An item you *intend* to do is not done.
 - [ ] Incident roles defined; postmortems blameless with owned action items.
 - [ ] Operational calendar exists, with owners.
 
+### Data and stateful services (Ch. 19)
+- [ ] Every StorageClass backing real data uses `reclaimPolicy: Retain`.
+- [ ] Every zonal StorageClass uses `volumeBindingMode: WaitForFirstConsumer`.
+- [ ] `allowVolumeExpansion` enabled at creation.
+- [ ] Single-writer databases use `ReadWriteOncePod`, not RWO.
+- [ ] Storage failure model matches the application's replication model.
+- [ ] `fsGroupChangePolicy: OnRootMismatch` on pods with large volumes.
+- [ ] Volume-resize and dead-node (`out-of-service` taint) procedures are in runbooks.
+- [ ] Quorum restarts gated on application health, not pod readiness.
+- [ ] Snapshots **and** off-site backups **and** database-native PITR all exist.
+- [ ] A restore has been performed and timed in the last 90 days.
+- [ ] Databases run under an operator at capability Level III or above.
+- [ ] Connection pooling in place; connection count included in capacity planning.
+- [ ] Orphaned PVCs audited quarterly.
+
 ### Extensions: operators (Ch. 15)
 - [ ] An operator was the right choice (not Helm, a Job, or a maintained vendor operator).
 - [ ] CRD has the `status` subresource, printer columns, CEL validation and schema defaults.

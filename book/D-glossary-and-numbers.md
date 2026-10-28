@@ -105,6 +105,22 @@ Never skip a minor version. Control plane upgrades before kubelets, always.
 
 ## D.2 Glossary
 
+**Access mode** — how a volume may be mounted: RWO (one *node*), ROX, RWX (many nodes, needs
+file storage), **RWOP** (exactly one pod — what single-writer databases actually need).
+
+**CSI** — the Container Storage Interface. A controller plugin provisions and attaches; a node
+plugin stages and mounts. Knowing which owns which step is how you debug a stuck volume.
+
+**PITR (point-in-time recovery)** — restoring a database to an exact moment using archived
+write-ahead logs plus a base backup. Beats volume snapshots, which are only crash-consistent.
+
+**`reclaimPolicy`** — `Delete` (the default) destroys the underlying volume when the PVC is
+deleted; `Retain` keeps it. Use `Retain` for anything you would miss.
+
+**`volumeBindingMode`** — `Immediate` provisions a volume before the pod is scheduled, pinning it
+to a zone and causing the classic "volume node affinity conflict" deadlock.
+`WaitForFirstConsumer` waits for the scheduler and is almost always correct.
+
 **Concept drift** — the input→output relationship has changed, so a model that was accurate
 becomes wrong even though its inputs still look normal. Detected only against ground truth.
 
@@ -337,6 +353,14 @@ flowchart TB
 18. Alert on symptoms a user feels, with a runbook, or do not alert at all.
 19. An untested failover does not work.
 20. If teams route around your platform, the platform has failed — regardless of its uptime.
+
+### Three more, for Parts VII–VIII
+
+26. Absence of evidence is not evidence of absence — "nothing in the logs" usually means the
+    failing path was never instrumented.
+27. Kubernetes orchestrates storage; it does not provide durability. That comes from the
+    storage system underneath.
+28. A snapshot shares fate with the volume it came from. It is fast rollback, not a backup.
 
 ### Five more, for Part VI
 

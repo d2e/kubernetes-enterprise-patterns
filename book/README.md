@@ -57,7 +57,10 @@ flowchart TB
     subgraph P6["Part VII — Debugging"]
         C18["18<br/>Debugging method"]
     end
-    P1 --> P2 --> P3 --> P4 --> P5 --> P6
+    subgraph P7["Part VIII — Data"]
+        C19["19<br/>Storage & stateful"]
+    end
+    P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7
     C01 -.->|"failure domains"| C13
     C03 -.->|"quorum + restore RTO"| C13
     C07 -.->|"spread + PDB"| C13
@@ -68,7 +71,9 @@ flowchart TB
     C16 -.->|"scarce GPUs<br/>need queueing"| C17
     C09 -.->|"sandbox untrusted<br/>notebooks"| C17
     APP["Appendices<br/>A sizing · B runbooks · C checklist · D numbers"]
-    P6 --> APP
+    P7 --> APP
+    C03 -.->|"etcd is the worked example<br/>of a stateful service"| C19
+    C19 -.->|"data is the only thing<br/>Git cannot rebuild"| C14
     C18 -.->|"novel failures become<br/>new runbooks"| APP
 ```
 
@@ -124,6 +129,11 @@ Read 01, 03, 07 and 12 before you try to defend an availability number.
 |---|---|---|
 | 18 | [Debugging Distributed Systems](18-debugging-distributed-systems.md) | The method for failures that are *not* in a runbook: hypothesis testing, layer bisection, the toolkit (`kubectl debug`, `crictl`, `nsenter`, `pprof`), how every evidence source lies, and three worked incidents traced end to end |
 
+### Part VIII — Data
+| # | Chapter | What it answers |
+|---|---|---|
+| 19 | [Storage and Stateful Services](19-storage-and-stateful-services.md) | CSI and the volume lifecycle, StorageClass design, access modes, choosing storage, StatefulSet day-2 operations (resize, quorum restarts, dead-node recovery), snapshots vs backups vs PITR, and whether to run databases on Kubernetes at all |
+
 ### Appendices
 | # | Appendix |
 |---|---|
@@ -165,6 +175,7 @@ together, are a production-readiness review — Appendix C collects them.
 | 16 | Allocate a GPU, then compare `GPU_UTIL` against `GR_ENGINE_ACTIVE` on a real workload |
 | 17 | Deploy a model, shift its input distribution, and watch your drift alert fire |
 | 18 | Break something deliberately, then debug it **without** looking at the chapter that caused it |
+| 19 | Delete a PVC with `reclaimPolicy: Delete`, then try to get the data back. Then set `Retain` |
 
 **Nothing in this book should be taken on faith.** Every number here is one you can measure on
 your own cluster, and should.
