@@ -102,6 +102,10 @@ nav:
     - 22 · AWS Network Architecture: 22-aws-network-architecture.md
   - Part XI — AI Agent Workloads:
     - 23 · Isolated Environments for AI Agents: 23-ai-agent-isolation.md
+  - Part XII — Deep Dives:
+    - 24 · CI and Testing for Kubernetes: 24-ci-and-testing.md
+    - 25 · Service Mesh in Depth: 25-service-mesh.md
+    - 26 · Inference at Scale: 26-inference-at-scale.md
   - Appendices:
     - A · Reference Architectures and Sizing: A-reference-architectures.md
     - B · Runbooks: B-runbooks.md

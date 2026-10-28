@@ -29,6 +29,8 @@
 | Platform engineer extending the API | Ch. 15 |
 | ML platform / infrastructure engineer | Ch. 16 → 17, then Ch. 09 and 13 |
 | Application team onboarding | Ch. 06, 07, 09, Appendix C |
+| Developer-experience / CI owner | **Ch. 24**, then Ch. 20 |
+| Serving LLMs in production | **Ch. 26**, then Ch. 16 and Ch. 17 |
 
 ---
 
@@ -72,6 +74,10 @@ flowchart TB
     subgraph P10["Part XI — AI Agent Workloads"]
         C23["23<br/>Agent isolation"]
     end
+    subgraph P11["Part XII — Deep Dives"]
+        direction LR
+        C24["24<br/>CI & testing"] --- C25["25<br/>Service mesh"] --- C26["26<br/>Inference at scale"]
+    end
     P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> P9 --> P10
     C01 -.->|"failure domains"| C13
     C03 -.->|"quorum + restore RTO"| C13
@@ -83,7 +89,10 @@ flowchart TB
     C16 -.->|"scarce GPUs<br/>need queueing"| C17
     C09 -.->|"sandbox untrusted<br/>notebooks"| C17
     APP["Appendices<br/>A sizing · B runbooks · C checklist · D numbers"]
-    P10 --> APP
+    P10 --> P11 --> APP
+    C20 -.->|"delivery ← build & test"| C24
+    C05 -.->|"mesh decision → depth"| C25
+    C17 -.->|"serving → depth"| C26
     C09 -.->|"sandboxed runtimes"| C23
     C17 -.->|"model serving feeds<br/>the agent loop"| C23
     C05 -.->|"in-cluster networking"| C22
@@ -170,6 +179,15 @@ Read 01, 03, 07 and 12 before you try to defend an availability number.
 |---|---|---|
 | 23 | [Isolated Environments for AI Agents at Scale](23-ai-agent-isolation.md) | Running agents that execute generated code: the confused-deputy threat model, sandbox runtimes and admission enforcement, warm pools and session lifecycle, egress as the primary security boundary, keeping all credentials outside the sandbox, tool-server design, and audit |
 
+### Part XII — Deep Dives
+Each of these extends an earlier chapter rather than introducing a new area.
+
+| # | Chapter | Extends | What it answers |
+|---|---|---|---|
+| 24 | [CI and Testing for Kubernetes](24-ci-and-testing.md) | Ch. 20 (delivery) | The testing pyramid adapted for manifests and policy, `kind` vs `envtest`, per-PR preview environments, two-gate pipelines, and CI that holds no cluster credentials |
+| 25 | [Service Mesh in Depth](25-service-mesh.md) | Ch. 5 §5.7 (the decision) | Sidecar vs ambient and the per-pod memory arithmetic, rolling out mTLS without an outage, the two defaults that cause outages, revision-based upgrades, and reading proxy response flags |
+| 26 | [Inference at Scale](26-inference-at-scale.md) | Ch. 17 §17.7 (serving) | Why replicas are the wrong first move, KV-cache capacity math, autoscaling on queue depth not GPU utilisation, cold start, and prefix-aware routing |
+
 ### Appendices
 | # | Appendix |
 |---|---|
@@ -216,6 +234,9 @@ together, are a production-readiness review — Appendix C collects them.
 | 21 | Fill a `/24` subnet with pods until IPAM fails, then fix it with prefix delegation |
 | 22 | Trace one pod's packet to S3 — through NAT, then via a gateway endpoint. Compare the bill |
 | 23 | Put a secret in an agent sandbox and ask it to exfiltrate — confirm your egress policy wins |
+| 24 | Open a PR and get a working URL for it within 10 minutes, destroyed automatically on close |
+| 25 | Flip one namespace to STRICT mTLS and find everything it breaks — probes first |
+| 26 | Compute the KV cache for your model at 4k and 32k context, then verify against real usage |
 
 **Nothing in this book should be taken on faith.** Every number here is one you can measure on
 your own cluster, and should.

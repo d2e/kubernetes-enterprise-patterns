@@ -84,6 +84,18 @@
 | EC2 service quotas | counted in **vCPUs**, per account per region; raising them is a support ticket |
 | Savings Plan commitment target | the **p5 of hourly usage** (the floor), not the average |
 
+### Serving and delivery
+
+| Thing | Number |
+|---|---|
+| Fast CI gate target | **< 5 minutes** — below this developers stay in flow |
+| Lead time (commit → prod) | < 1 day |
+| Change failure rate | < 15% |
+| Sidecar memory cost | 50–200 MB **per pod** — compute it for your fleet before choosing |
+| LLM scale-down window | 10–15 min (every scale-up pays minutes of model load) |
+| GPU headroom for KV cache | **10–15%** — OOM is a crash, not degradation |
+| `startupProbe` for large models | `failureThreshold` allowing **up to 20 minutes** |
+
 ### GPU and ML
 
 | Thing | Number |
@@ -167,6 +179,26 @@ templates. Where org-wide conventions belong so raising the baseline is one vers
 
 **`ignoreDifferences`** — tells Argo CD which fields another controller legitimately owns (HPA
 replicas, injected sidecars), preventing a permanent `OutOfSync` fight.
+
+**Ambient mesh** — a sidecar-less service mesh: a node-level agent provides mTLS for every pod,
+with optional per-namespace L7 proxies. Removes the per-pod memory cost and the pod-restart
+upgrade churn of sidecars.
+
+**Continuous batching** — adding and retiring sequences from a running batch each decode step
+rather than one forward pass per request. The largest single throughput win in LLM serving,
+often 10–20×.
+
+**`envtest`** — a test harness running etcd and kube-apiserver **only**. No kubelet, so **pods
+never run**. Ideal for CRD and controller logic; useless for "does my app start" — use `kind`.
+
+**KV cache** — per-sequence attention state held in GPU memory. Scales with **batch × context
+length**, and usually decides serving concurrency more than the model weights do.
+
+**Preview environment** — a complete, running environment created per pull request and destroyed
+when it closes. The highest-value developer-experience pattern available.
+
+**Prefix-aware routing** — routing requests that share a prompt prefix to the same replica so
+its KV cache is reused rather than recomputed. A large TTFT win for chat and RAG.
 
 **Confused deputy** — a component with legitimate authority induced by an attacker to use it on
 their behalf. The core agent threat: injected instructions ride the agent's real credentials.
@@ -436,7 +468,7 @@ flowchart TB
 19. An untested failover does not work.
 20. If teams route around your platform, the platform has failed — regardless of its uptime.
 
-### Eight more, for Parts VII–XI
+### Eleven more, for Parts VII–XII
 
 26. Absence of evidence is not evidence of absence — "nothing in the logs" usually means the
     failing path was never instrumented.
@@ -450,6 +482,9 @@ flowchart TB
     the one you live with.
 32. An agent runs code nobody reviewed, so the sandbox — not admission control — is the boundary.
 33. Treat every model output as untrusted input, including the tool calls it asks you to make.
+34. `envtest` has no kubelet — pods never run there. Use `kind` when it must actually start.
+35. Never autoscale inference on GPU utilisation; scale on queue depth.
+36. Never enable STRICT mTLS mesh-wide on day one — probes and scrapers break first.
 
 ### Five more, for Part VI
 

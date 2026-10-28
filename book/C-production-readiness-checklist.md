@@ -166,6 +166,33 @@ Score honestly. An item you *intend* to do is not done.
 - [ ] **Object-level backups exist — there is no etcd restore path on EKS.**
 - [ ] Service quotas reviewed against target scale and raised in advance.
 
+### CI and testing (Ch. 24)
+- [ ] Manifests schema-validated and tested against the **same policies production enforces**.
+- [ ] Policies have **negative** tests proving they block what they should.
+- [ ] `kind` used where pods must run; `envtest` only for API-level logic.
+- [ ] Per-PR preview environments: opt-in, quota-bound, auto-destroyed, **never production data**.
+- [ ] Two-gate pipeline; fast gate under 5 minutes; build once, deploy the same digest.
+- [ ] **CI holds no cluster credentials**; cloud access via OIDC scoped to repo and branch.
+- [ ] DORA metrics tracked; flaky tests quarantined, not retried.
+
+### Service mesh, if adopted (Ch. 25)
+- [ ] Adoption recorded as an ADR naming the specific capability needed.
+- [ ] mTLS rolled out PERMISSIVE → observe → STRICT, namespace by namespace.
+- [ ] **All Service ports named by protocol.**
+- [ ] Retries configured deliberately; `maxEjectionPercent` capped below 100.
+- [ ] Mesh metric cardinality budgeted before fleet-wide enrolment.
+- [ ] Revision-based canary upgrades; control-plane failure tested.
+- [ ] Certificate rotation monitored and alerted before expiry.
+
+### Inference serving (Ch. 26)
+- [ ] Continuous batching enabled before any capacity is added.
+- [ ] Capacity computed from **weights + KV cache** with headroom; context capped deliberately.
+- [ ] **Autoscaling on queue depth or batch occupancy — never GPU utilisation.**
+- [ ] `startupProbe` sized for real model load time; `minReplicaCount >= 2` for interactive.
+- [ ] Weights cached on local NVMe; images pre-pulled.
+- [ ] Interactive and batch traffic on **separate deployments**.
+- [ ] TTFT and inter-token latency are the SLIs; cost per 1k tokens tracked per tenant.
+
 ### Packaging and delivery (Ch. 20)
 - [ ] Packaging model chosen deliberately (Kustomize internal / Helm for distributed software).
 - [ ] Charts ship `values.schema.json`; org conventions live in a library chart.

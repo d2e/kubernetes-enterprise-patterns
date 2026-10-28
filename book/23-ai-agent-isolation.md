@@ -468,4 +468,4 @@ blast radius of a sandbox escape should be "the sandbox fleet", not "production"
 - [ ] Sandbox fleet on dedicated nodes; separate cluster/account for customer-supplied code.
 - [ ] An escape has been tested against, and the blast radius is documented.
 
-**Next:** [Appendix A — Reference Architectures and Sizing](A-reference-architectures.md)
+**Next:** [Chapter 24 — CI and Testing for Kubernetes](24-ci-and-testing.md)

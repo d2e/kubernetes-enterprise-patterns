@@ -14,8 +14,8 @@ cloud.
 
 | | |
 |---|---|
-| 23 chapters + 4 appendices | ~84,000 words |
-| 109 Mermaid diagrams | all validated against Mermaid's own parser |
+| 26 chapters + 4 appendices | ~91,000 words |
+| 118 Mermaid diagrams | all validated against Mermaid's own parser |
 | Version baseline | Kubernetes 1.31–1.34, etcd 3.5/3.6 |
 
 ## Contents
@@ -64,6 +64,11 @@ cloud.
 
 **Part XI — AI Agent Workloads**
 [23 Isolated Environments for AI Agents at Scale](book/23-ai-agent-isolation.md)
+
+**Part XII — Deep Dives**
+[24 CI and Testing](book/24-ci-and-testing.md) ·
+[25 Service Mesh in Depth](book/25-service-mesh.md) ·
+[26 Inference at Scale](book/26-inference-at-scale.md)
 
 **Appendices**
 [A Reference Architectures and Sizing](book/A-reference-architectures.md) ·
